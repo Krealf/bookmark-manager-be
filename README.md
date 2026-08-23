@@ -15,7 +15,7 @@ RESTful API сервис для управления пользовательс�
 
 - **Frontend:**
   [Ссылка на репозиторий](https://github.com/Krealf/bookmark-manager-fe)
-- **Live Demo:** [](<>)
+- **Live Demo:** [Ссылка на Live Demo](https://bookmark-manager-fe.vercel.app/)
 
 ---
 
