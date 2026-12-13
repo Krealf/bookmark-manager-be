@@ -1,21 +1,22 @@
-# Bookmark manager - Backend API
+# Bookmark Manager — Backend API
+
+**[Открыть демо на bookmarks.krealf.com](https://bookmarks.krealf.com/)**
 
 RESTful API сервис для управления пользовательскими закладками, категориями и
-тегами. Построен на Node.js, Express, TypeScript и Mongoose ORM.
+тегами. Построен на Node.js, Express, TypeScript и Mongoose ODM.
 
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue?logo=typescript)](https://www.typescriptlang.org/)
-[![Node.js](https://img.shields.io/badge/Node.js-20.x-green?logo=node.js)](https://nodejs.org/)
-[![Express](https://img.shields.io/badge/Express-4.x-lightgrey?logo=express)](https://expressjs.com/)
-[![MongoDB](https://img.shields.io/badge/MongoDB-7.0-green?logo=mongodb)](https://www.mongodb.com/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-6.x-blue?logo=typescript)](https://www.typescriptlang.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-22.x-green?logo=node.js)](https://nodejs.org/)
+[![Express](https://img.shields.io/badge/Express-5.x-lightgrey?logo=express)](https://expressjs.com/)
+[![MongoDB](https://img.shields.io/badge/MongoDB-8.0-green?logo=mongodb)](https://www.mongodb.com/)
 [![Mongoose](https://img.shields.io/badge/Mongoose-8.x-red?logo=mongoose)](https://mongoosejs.com/)
 
 ---
 
-## Связанные репозитории и демо
+## Связанные репозитории
 
-- **Frontend:**
-  [Ссылка на репозиторий](https://github.com/Krealf/bookmark-manager-fe)
-- **Live Demo:** [Ссылка на Live Demo](https://bookmark-manager-fe.vercel.app/)
+- [Frontend](https://github.com/Krealf/bookmark-manager-fe)
+- [Сборка и запуск всего приложения](https://github.com/Krealf/bookmark-manager-infra)
 
 ---
 
@@ -23,7 +24,7 @@ RESTful API сервис для управления пользовательс�
 
 - **Runtime:** Node.js (TypeScript)
 - **Фреймворк:** Express.js
-- **База данных и ORM:** MongoDB + Mongoose ORM
+- **База данных и ODM:** MongoDB + Mongoose ODM
 - **Аутентификация:** JWT (Access / Refresh токены) + bcryptjs
 - **Валидация:** Zod
 
@@ -33,9 +34,9 @@ RESTful API сервис для управления пользовательс�
 
 - Регистрация и аутентификация пользователей (JWT).
 - CRUD операции с закладками (добавление, редактирование, удаление).
-- Группировка по категориям и назначение тегов.
-- Полнотекстовый поиск и фильтрация по статусам/тегам.
-- Парсинг метаданных URL (title, description, favicon, image).
+- Хранение тегов, закрепление и архивирование закладок.
+- Учёт переходов по сохранённым ссылкам. Поиск и фильтрацию выполняет клиент.
+- Формирование ссылки на иконку сайта по домену через a.favicon.im.
 
 ---
 
@@ -124,8 +125,9 @@ MONGODB_PORT=27017
 
 # Настройка Backend
 PORT=5000
-JWT_ACCESS_SECRET=7e689509d0e63161a6c71f1ebed14ea33b6dd205305a3eaaadb3fe48e01b06af8b0549e13ad702239b5c168721e760104fc66b49cf16bee4974916efdd9bc6a0
-JWT_REFRESH_SECRET=7e689509d0e63161a6c71f1ebed14ea33b6dd205305a3eaaadb3fe48e01b06af8b0549e13ad702239b5c168721e760104fc66b49cf16bee4974916efdd9bc6a0
+# Для каждого токена сгенерируйте отдельный случайный ключ.
+JWT_ACCESS_SECRET=replace_with_access_secret
+JWT_REFRESH_SECRET=replace_with_refresh_secret
 CORS_ORIGIN=http://localhost:3000
 ```
 
@@ -135,7 +137,7 @@ CORS_ORIGIN=http://localhost:3000
 npm run dev
 ```
 
-Сервер будет доступен по адресу `http://localhost:3001`.
+Сервер будет доступен по адресу `http://localhost:5000`.
 
 ---
 
@@ -150,12 +152,14 @@ npm start
 
 ## Основные эндпоинты API
 
+Пути указаны для прямого подключения к Express. При обращении через Nginx добавьте префикс `/api`.
+
 | Метод    | Эндпоинт             | Описание                                      | Доступ  |
 | :------- | :------------------- | :-------------------------------------------- | :------ |
 | `POST`   | `/auth/register`     | Регистрация нового пользователя               | Public  |
 | `POST`   | `/auth/login`        | Вход и получение токенов                      | Public  |
-| `GET`    | `/api/bookmarks`     | Список закладок                               | Private |
-| `POST`   | `/api/bookmarks`     | Создание новой закладки (автосбор метаданных) | Private |
-| `PUT`    | `/api/bookmarks/:id` | Обновление закладки                           | Private |
-| `DELETE` | `/api/bookmarks/:id` | Удаление закладки                             | Private |
-| `PATCH`  | `/api/bookmarks/:id` | Изменение закладки                            | Private |
+| `GET`    | `/bookmarks`     | Список закладок                               | Private |
+| `POST`   | `/bookmarks`     | Создание новой закладки | Private |
+| `POST`   | `/bookmarks/:id/visit` | Учёт перехода                           | Private |
+| `DELETE` | `/bookmarks/:id` | Удаление закладки                             | Private |
+| `PATCH`  | `/bookmarks/:id` | Изменение закладки                            | Private |
