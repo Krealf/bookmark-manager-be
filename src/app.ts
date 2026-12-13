@@ -44,6 +44,11 @@ app.use(
 app.use(express.json());
 app.use(cookieParser());
 
+app.get('/health', (_req, res) => {
+  const connected = mongoose.connection.readyState === 1;
+  res.sendStatus(connected ? 200 : 503);
+});
+
 app.use(UserRouter);
 
 app.use(AuthMiddleware);
