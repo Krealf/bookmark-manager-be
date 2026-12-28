@@ -4,6 +4,7 @@
   "description": "",
   "scripts": {
     "build": "tsc",
+    "test": "pnpm run build && node --test tests/*.test.mjs",
     "start": "node dist/app.js",
     "dev": "tsx watch src/app.ts",
     "format": "prettier --write .",

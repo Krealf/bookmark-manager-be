@@ -12,21 +12,14 @@ import { NotFoundError } from './errors/not-found-error.js';
 import AuthMiddleware from './middleware/auth.js';
 import { errorHandler } from './middleware/error-handler.js';
 import UserRouter from './users/user.routes.js';
+import { getMongoUri } from './utils/mongo-uri.js';
 
 const app = express(); // Создание приложения
 
 const PORT = Number(process.env.PORT) || 5000;
 const CORS_ORIGIN = process.env.CORS_ORIGIN || 'http://localhost:3000';
 
-const MONGO_USER = process.env.MONGO_USER || 'master';
-const MONGO_PASSWORD = process.env.MONGO_PASSWORD || 'master123';
-const MONGO_HOST = process.env.MONGO_HOST || 'localhost';
-const MONGO_PORT = process.env.MONGODB_PORT || '27017';
-const MONGO_DB_NAME = process.env.MONGO_DB_NAME || 'bookmark';
-
-const MONGO_URI =
-  process.env.MONGO_URI ??
-  `mongodb://${MONGO_USER}:${MONGO_PASSWORD}@${MONGO_HOST}:${MONGO_PORT}/${MONGO_DB_NAME}?authSource=admin`;
+const MONGO_URI = getMongoUri(process.env);
 
 app.use(
   helmet({
@@ -45,8 +38,8 @@ app.use(express.json());
 app.use(cookieParser());
 
 app.get('/health', (_req, res) => {
-  const connected = mongoose.connection.readyState === 1;
-  res.sendStatus(connected ? 200 : 503);
+  const isConnected = mongoose.connection.readyState === 1;
+  res.sendStatus(isConnected ? 200 : 503);
 });
 
 app.use(UserRouter);
@@ -64,7 +57,11 @@ const connectWithRetry = async () => {
     await mongoose.connect(MONGO_URI as string);
     console.log('MongoDB connected successfully.');
   } catch (error) {
-    console.error('MongoDB connection error, retrying in 5 seconds...', error);
+    const errorName = error instanceof Error ? error.name : 'UnknownError';
+    // Do not log raw driver errors: they can include the connection URI.
+    console.error(
+      `MongoDB connection error (${errorName}), retrying in 5 seconds...`,
+    );
     setTimeout(connectWithRetry, 5000);
   }
 };
